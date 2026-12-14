@@ -3,7 +3,7 @@ import SwiftUI
 struct ConverterView: View {
 
     @EnvironmentObject var viewModel: CurrencyViewModel
-
+    @EnvironmentObject var location: LocationManager
     var body: some View {
         NavigationStack {
             Form {
