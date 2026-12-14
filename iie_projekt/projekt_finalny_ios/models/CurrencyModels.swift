@@ -1,71 +1,33 @@
-import SwiftUI
+//
+//  CurrencyModels.swift
+//  projekt_finalny_ios
+//
+//  Created by student on 14/12/2026.
+//
 
-struct ConverterView: View {
+import Foundation
 
-    @EnvironmentObject var viewModel: CurrencyViewModel
+/// Odpowiedź NBP: https://api.nbp.pl/api/exchangerates/tables/A/?format=json
 
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Kwota") {
-                    TextField("Wpisz kwotę", text: $viewModel.amount)
-                        .keyboardType(.decimalPad)
-                        .font(.title2)
-                }
+nonisolated struct NBPTable: Codable, Sendable {
+    let table: String
+    let no: String
+    let effectiveDate: String
+    let rates: [NBPRate]
+}
 
-                Section("Waluty") {
-                    currencyPicker("Z", selection: $viewModel.fromCode)
+nonisolated struct NBPRate: Codable, Sendable {
+    let currency: String
+    let code: String
+    let mid: Double   // ile PLN kosztuje 1 jednostka waluty
+}
 
-                    Button {
-                        viewModel.swapCurrencies()
-                    } label: {
-                        Label("Zamień waluty", systemImage: "arrow.up.arrow.down")
-                    }
+struct Currency: Identifiable, Hashable {
+    let code: String
+    let name: String
+    let plnValue: Double
 
-                    currencyPicker("Na", selection: $viewModel.toCode)
-                }
+    var id: String { code }
 
-                Section("Wynik") {
-                    if viewModel.isLoading {
-                        ProgressView("Pobieranie kursów…")
-                    } else if let result = viewModel.result {
-                        Text("\(result, specifier: "%.2f") \(viewModel.toCode)")
-                            .font(.title.bold())
-                        if let rate = viewModel.unitRate {
-                            Text("1 \(viewModel.fromCode) = \(rate, specifier: "%.4f") \(viewModel.toCode)")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    } else {
-                        Text("Wpisz poprawną kwotę")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    if !viewModel.effectiveDate.isEmpty {
-                        Text("Kursy NBP z dnia \(viewModel.effectiveDate)")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                if let error = viewModel.errorMessage {
-                    Section {
-                        Text(error).foregroundStyle(.red)
-                        Button("Spróbuj ponownie") {
-                            Task { await viewModel.loadRates() }
-                        }
-                    }
-                }
-            }
-            .navigationTitle("CurrencyApp")
-        }
-    }
-
-    private func currencyPicker(_ title: String, selection: Binding<String>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(viewModel.currencies) { currency in
-                Text("\(currency.code) – \(currency.name)").tag(currency.code)
-            }
-        }
-    }
+    static let pln = Currency(code: "PLN", name: "złoty polski", plnValue: 1.0)
 }
