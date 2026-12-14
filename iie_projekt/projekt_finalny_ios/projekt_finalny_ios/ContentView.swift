@@ -19,6 +19,9 @@ struct ContentView: View {
 
             RatesView()
                 .tabItem { Label("Kursy", systemImage: "list.bullet") }
+            
+            MapView()
+                .tabItem { Label("Mapa", systemImage: "map") }
 
             LocationView()
                 .tabItem { Label("Lokalizacja", systemImage: "location") }
