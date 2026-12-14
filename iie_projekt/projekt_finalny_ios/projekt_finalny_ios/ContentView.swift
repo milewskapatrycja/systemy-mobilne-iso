@@ -15,6 +15,8 @@ struct ContentView: View {
         TabView {
             ConverterView()
                 .tabItem { Label("Przelicznik", systemImage: "arrow.left.arrow.right") }
+            RatesView()
+                .tabItem { Label("Kursy", systemImage: "list.bullet") }
         }
         .environmentObject(viewModel)
         .task { await viewModel.loadRates() }
