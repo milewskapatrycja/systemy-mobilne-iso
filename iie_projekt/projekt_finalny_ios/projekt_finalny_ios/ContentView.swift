@@ -10,16 +10,32 @@ import SwiftUI
 struct ContentView: View {
 
     @StateObject private var viewModel = CurrencyViewModel()
+    @StateObject private var location = LocationManager()
 
     var body: some View {
         TabView {
             ConverterView()
                 .tabItem { Label("Przelicznik", systemImage: "arrow.left.arrow.right") }
+
             RatesView()
                 .tabItem { Label("Kursy", systemImage: "list.bullet") }
+
+            LocationView()
+                .tabItem { Label("Lokalizacja", systemImage: "location") }
         }
         .environmentObject(viewModel)
-        .task { await viewModel.loadRates() }
+        .environmentObject(location)
+        .task {
+            await viewModel.loadRates()
+            location.requestLocation()   // przy pierwszym uruchomieniu zapyta o zgodę
+        }
+        // Po wykryciu lokalizacji ustaw sugerowaną walutę jako docelową
+        // (tylko jeśli NBP ją publikuje i to nie PLN)
+        .onChange(of: location.suggestedCurrency) { _, code in
+            if let code, code != "PLN", viewModel.currency(for: code) != nil {
+                viewModel.toCode = code
+            }
+        }
     }
 }
 
