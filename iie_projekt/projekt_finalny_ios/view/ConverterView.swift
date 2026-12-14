@@ -7,6 +7,17 @@ struct ConverterView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let code = location.suggestedCurrency,
+                   let country = location.countryName {
+                    Section {
+                        Label("Jesteś w: \(country). Sugerowana waluta: \(code)",
+                              systemImage: "location.fill")
+                            .font(.subheadline)
+                        if viewModel.currency(for: code) != nil {
+                            Button("Przelicz na \(code)") { viewModel.toCode = code }
+                        }
+                    }
+                }
                 Section("Kwota") {
                     TextField("Wpisz kwotę", text: $viewModel.amount)
                         .keyboardType(.decimalPad)
